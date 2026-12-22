@@ -1,0 +1,313 @@
+/* ============ 全局配色：午夜深蓝 / 星空紫 / 香槟金 / 奶油白 / 玫瑰粉 ============ */
+:root {
+  --night: #080b20;
+  --violet: #26183f;
+  --gold: #eac995;
+  --cream: #fff3df;
+  --rose: #eaa5b8;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 30%, #1c1436 0%, var(--night) 60%, #05071a 100%);
+  font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  color: var(--cream);
+  -webkit-tap-highlight-color: transparent;
+}
+
+#stage { position: fixed; inset: 0; }
+#stage canvas { display: block; }
+
+.scene-ui { position: fixed; z-index: 20; }
+.hidden { display: none !important; }
+
+/* ---------- 第一幕：开场标题 ---------- */
+#intro {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 1.2s ease, transform 1.2s ease;
+  padding: 12vh 24px 0;
+}
+#intro.leave { opacity: 0; transform: translateY(-20px); pointer-events: none; }
+
+.intro-title-top {
+  letter-spacing: 0.5em;
+  color: var(--gold);
+  font-size: 15px;
+  margin-bottom: 22px;
+  opacity: 0.85;
+}
+.intro-title {
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  color: var(--cream);
+  text-shadow: 0 2px 24px rgba(234, 165, 184, 0.35);
+}
+.intro-sub {
+  margin-top: 14px;
+  font-style: italic;
+  letter-spacing: 0.28em;
+  color: var(--rose);
+  font-size: clamp(13px, 2vw, 17px);
+}
+.intro-actions {
+  pointer-events: auto;
+  margin-top: 24vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+#btn-start, .secondary-btn {
+  font-family: inherit;
+  letter-spacing: 0.18em;
+  color: var(--cream);
+  border-radius: 999px;
+  padding: 15px 38px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: all 0.3s ease;
+}
+#btn-start {
+  font-size: 17px;
+  background: linear-gradient(135deg, rgba(234, 201, 149, 0.16), rgba(234, 165, 184, 0.12));
+  border: 1px solid rgba(234, 201, 149, 0.55);
+}
+#btn-start:hover { background: rgba(234, 201, 149, 0.22); box-shadow: 0 0 24px rgba(234, 201, 149, 0.25); }
+.secondary-btn {
+  font-size: 15px;
+  background: transparent;
+  border: 1px solid rgba(234, 201, 149, 0.35);
+  color: rgba(255, 243, 223, 0.85);
+  padding: 12px 30px;
+}
+.secondary-btn:hover { background: rgba(234, 201, 149, 0.14); }
+.intro-note { margin-top: 18px; font-size: 12px; color: rgba(255, 243, 223, 0.55); letter-spacing: 0.06em; }
+
+/* ---------- 相册字幕层（独立高清文字层） ---------- */
+#caption {
+  left: 0; right: 0;
+  bottom: 9%;
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  padding: 0 24px;
+  z-index: 25;
+}
+.caption-line {
+  font-size: clamp(17px, 2.6vw, 23px);
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  color: var(--cream);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85), 0 0 24px rgba(234, 165, 184, 0.3);
+}
+.caption-line span { display: block; animation: captionFade 0.9s ease both; }
+@keyframes captionFade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 结尾祝福层 ---------- */
+#finale {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  padding: 0 24px;
+}
+.finale-text {
+  font-size: clamp(18px, 3vw, 26px);
+  line-height: 1.9;
+  letter-spacing: 0.08em;
+  color: var(--cream);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.8);
+  min-height: 2.4em;
+}
+.finale-heart-text {
+  text-align: center;
+  margin-bottom: 18px;
+  animation: captionFade 1.2s ease both;
+}
+.fht-year {
+  font-size: clamp(22px, 4vw, 34px);
+  letter-spacing: 0.22em;
+  color: var(--gold);
+  text-shadow: 0 0 24px rgba(234, 201, 149, 0.5);
+}
+.fht-sub {
+  margin-top: 8px;
+  font-size: clamp(15px, 2.4vw, 20px);
+  letter-spacing: 0.18em;
+  color: var(--rose);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7);
+}
+.finale-year {
+  font-size: clamp(64px, 12vw, 120px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  text-shadow: 0 0 30px rgba(234, 201, 149, 0.5), 0 0 60px rgba(234, 165, 184, 0.3);
+  margin: 12px 0;
+}
+.finale-wish {
+  margin-top: 20px;
+  font-size: clamp(17px, 2.6vw, 23px);
+  line-height: 2;
+  letter-spacing: 0.08em;
+  color: var(--cream);
+}
+
+/* ---------- 场景提示 ---------- */
+#hint {
+  left: 0; right: 0;
+  bottom: 34px;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: rgba(255, 243, 223, 0.7);
+  pointer-events: none;
+}
+
+/* ---------- 工具栏 ---------- */
+#toolbar {
+  top: 18px; right: 18px;
+  display: flex;
+  gap: 10px;
+}
+#toolbar button {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(234, 201, 149, 0.35);
+  background: rgba(12, 16, 36, 0.6);
+  color: var(--cream);
+  font-size: 16px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+#toolbar button:hover { background: rgba(234, 201, 149, 0.18); }
+#toolbar button.off { opacity: 0.4; }
+#quality-row { display: flex; gap: 6px; align-items: center; }
+#quality-row button {
+  width: auto; height: 32px; padding: 0 12px;
+  font-size: 12px; border-radius: 10px;
+}
+#quality-row button[data-q="balanced"] { background: rgba(234, 201, 149, 0.22); color: #e8d3a3; }
+
+/* ---------- 实时性能面板 ---------- */
+#perf-panel {
+  left: 14px; bottom: 14px; z-index: 55;
+  font-size: 11px; line-height: 1.7; color: #cdd8ef;
+  background: rgba(10, 15, 32, 0.66);
+  border: 1px solid rgba(217, 184, 120, 0.22);
+  border-radius: 12px; padding: 8px 12px;
+  backdrop-filter: blur(8px); min-width: 220px;
+}
+body.pure #perf-panel { display: none !important; }
+#vol-slider {
+  width: 84px; height: 40px;
+  align-self: center;
+  appearance: none; -webkit-appearance: none;
+  background: transparent; cursor: pointer;
+}
+#vol-slider::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 4px;
+  background: rgba(234, 201, 149, 0.35);
+}
+#vol-slider::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--gold); margin-top: -6px;
+  box-shadow: 0 0 10px rgba(234, 201, 149, 0.6);
+}
+#vol-slider::-moz-range-track {
+  height: 4px; border-radius: 4px;
+  background: rgba(234, 201, 149, 0.35);
+}
+#vol-slider::-moz-range-thumb {
+  width: 16px; height: 16px; border: none; border-radius: 50%;
+  background: var(--gold);
+}
+
+/* ---------- 摄像头预览（默认隐藏） ---------- */
+#cam-wrap {
+  position: fixed;
+  right: 18px; bottom: 18px;
+  width: 200px;
+  z-index: 30;
+  border: 1px solid rgba(234, 201, 149, 0.3);
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(8, 11, 32, 0.7);
+  backdrop-filter: blur(8px);
+}
+#cam-video { width: 100%; display: block; transform: scaleX(-1); }
+#cam-status {
+  font-size: 11px;
+  padding: 6px 10px;
+  color: rgba(255, 243, 223, 0.75);
+  letter-spacing: 0.05em;
+}
+
+/* ---------- 错误提示 ---------- */
+#error-box {
+  left: 50%; top: 20px;
+  transform: translateX(-50%);
+  z-index: 50;
+  max-width: 90vw;
+  background: rgba(60, 20, 30, 0.85);
+  border: 1px solid rgba(234, 165, 184, 0.4);
+  border-radius: 14px;
+  padding: 14px 20px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--cream);
+}
+
+/* ---------- 纯净展示模式（H）：隐藏操作 UI，保留照片 / 文字 / 动画 ---------- */
+body.pure #toolbar,
+body.pure #hint,
+body.pure #cam-wrap { display: none !important; }
+
+/* ---------- 响应式：手机竖屏 ---------- */
+@media (max-width: 640px) {
+  #cam-wrap { width: 130px; right: 12px; bottom: 12px; }
+  #toolbar { top: 12px; right: 12px; }
+  #caption { bottom: 16%; }
+  #hint { bottom: 22px; font-size: 12px; }
+  .intro-title { letter-spacing: 0.08em; }
+}
+
+/* ---------- 彩蛋第四幕：主照片放大模糊背景 + 深色渐变 ---------- */
+.montage-bg {
+  position: absolute;
+  inset: -6%;
+  background-size: cover;
+  background-position: center;
+  filter: blur(14px) brightness(0.5) saturate(1.1);
+  transform: scale(1.12);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.montage-bg.show { opacity: 1; }
+
+/* ---------- 鼠标模拟食指追踪测试模式（M 键） ---------- */
+body.mouse-sim #hint {
+  color: #ffe9b0;
+  border-color: rgba(255, 224, 160, 0.5);
+}

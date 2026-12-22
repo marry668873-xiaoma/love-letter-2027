@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>写给陪我走过五年的你 · A Letter to My Love</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 54C10 38 6 24 14 15c5-5 13-4 18 2 5-6 13-7 18-2 8 9 4 23-18 39z' fill='%23eaa5b8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css?v=24" />
+</head>
+<body>
+  <!-- 3D 画布 -->
+  <div id="stage"></div>
+
+  <!-- 第一幕：开场标题层 -->
+  <section id="intro" class="scene-ui">
+    <div class="intro-title-top">2021 — 2026</div>
+    <h1 class="intro-title">写给陪我走过五年的你</h1>
+    <div class="intro-sub">A Letter to My Love</div>
+    <div class="intro-actions">
+      <button id="btn-start" class="primary-btn">开启手势互动</button>
+      <button id="btn-watch" class="secondary-btn">直接观看回忆</button>
+    </div>
+    <div class="intro-note">选择「开启手势互动」后才会请求摄像头，画面仅在本地处理，不会上传或保存</div>
+  </section>
+
+  <!-- 回忆字幕层（独立 HTML 高清文字层，不贴在 3D 表面） -->
+  <section id="caption" class="scene-ui hidden">
+    <p id="caption-line" class="caption-line"></p>
+  </section>
+
+  <!-- 结尾祝福字幕层 -->
+  <section id="finale" class="scene-ui hidden">
+    <div id="finale-heart-text" class="finale-heart-text hidden">
+      <div class="fht-year">2021 — 2026</div>
+      <div class="fht-sub">五年了。</div>
+    </div>
+    <div id="montage-bg" class="montage-bg hidden"></div>
+    <div id="finale-text" class="finale-text"></div>
+    <div id="finale-year" class="finale-year hidden">2027</div>
+    <div id="finale-wish" class="finale-wish hidden">
+      也要一起拍好多好多照片。<br/>Happy New Year, My Love.
+    </div>
+  </section>
+
+  <!-- 场景提示 -->
+  <div id="hint" class="scene-ui"></div>
+
+  <!-- 工具栏 -->
+  <div id="toolbar" class="scene-ui hidden">
+    <button id="btn-music" title="音乐开关" aria-label="音乐开关">♪</button>
+    <button id="btn-sfx" title="环境音效开关" aria-label="环境音效开关">♫</button>
+    <button id="btn-pick-music" title="选择本地音乐" aria-label="选择本地音乐">🎵</button>
+    <input id="vol-slider" type="range" min="0" max="1" step="0.05" value="0.8" title="音量" aria-label="音量" />
+    <button id="btn-fullscreen" title="全屏" aria-label="全屏">⛶</button>
+    <button id="btn-cam" title="预览窗显隐" aria-label="预览窗显隐">◎</button>
+    <button id="btn-restart" title="重新体验" aria-label="重新体验">↺</button>
+    <div id="quality-row" title="画质档位"></div>
+  </div>
+  <input id="file-music" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a" style="display:none" />
+
+  <!-- 实时性能面板（渲染 / 推理 / 摄像头帧率分开统计） -->
+  <div id="perf-panel" class="scene-ui"></div>
+
+  <!-- 摄像头预览（默认隐藏） -->
+  <div id="cam-wrap" class="hidden">
+    <video id="cam-video" autoplay muted playsinline></video>
+    <div id="cam-status">未检测到手</div>
+  </div>
+
+  <!-- 错误提示 -->
+  <div id="error-box" class="hidden"></div>
+
+  <script src="libs/three/three.min.js"></script>
+  <!-- 预加载真实照片（供打包扫描，页面不直接展示） -->
+  <div id="preload" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0" aria-hidden="true">
+    <img src="assets/photos/photo-01.jpg" alt="" /><img src="assets/photos/photo-02.jpg" alt="" />
+    <img src="assets/photos/photo-03.jpg" alt="" /><img src="assets/photos/photo-04.jpg" alt="" />
+    <img src="assets/photos/photo-05.jpg" alt="" /><img src="assets/photos/photo-06.jpg" alt="" />
+    <img src="assets/photos/photo-07.jpg" alt="" /><img src="assets/photos/photo-08.jpg" alt="" />
+    <img src="assets/photos/photo-09.jpg" alt="" /><img src="assets/photos/photo-10.jpg" alt="" />
+    <img src="assets/photos/photo-11.jpg" alt="" /><img src="assets/photos/photo-12.jpg" alt="" />
+  </div>
+  <script src="js/particles.js?v=24"></script>
+  <script src="js/envelope.js?v=24"></script>
+  <script src="js/gallery.js?v=24"></script>
+  <script src="js/heart.js?v=24"></script>
+  <script src="js/countdown.js?v=24"></script>
+  <script src="js/fireworks.js?v=24"></script>
+  <script src="js/one-euro-filter.js?v=24"></script>
+  <script src="js/pointer.js?v=24"></script>
+  <script src="js/audio.js?v=24"></script>
+  <script src="js/sfx.js?v=24"></script>
+  <script type="module" src="js/main.js?v=24"></script>
+</body>
+</html>
