@@ -1,0 +1,209 @@
+/* ============ 公众定制版 · 设置面板 ============ */
+
+#setup {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow-y: auto;
+  background: radial-gradient(ellipse at 50% 20%, #1c1436 0%, #080b20 55%, #05071a 100%);
+  color: #fff3df;
+  font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  -webkit-overflow-scrolling: touch;
+}
+
+#setup.hidden { display: none; }
+
+.setup-card {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 20px 56px;
+  box-sizing: border-box;
+}
+
+.setup-title {
+  margin: 0 0 6px;
+  font-size: clamp(24px, 5vw, 34px);
+  letter-spacing: 2px;
+  color: #eac995;
+  text-align: center;
+  font-weight: 700;
+}
+
+.setup-sub {
+  margin: 0 0 26px;
+  text-align: center;
+  color: rgba(255, 243, 223, 0.72);
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.setup-block {
+  margin-bottom: 22px;
+}
+
+.setup-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: #eaa5b8;
+}
+
+/* 上传区 */
+#upload-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 108px;
+  padding: 18px;
+  border: 1.5px dashed rgba(234, 201, 149, 0.5);
+  border-radius: 14px;
+  background: rgba(234, 201, 149, 0.06);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color .2s, background .2s;
+}
+#upload-zone:hover, #upload-zone.drag {
+  border-color: #eac995;
+  background: rgba(234, 201, 149, 0.12);
+}
+#upload-zone .uz-icon { font-size: 30px; }
+#upload-zone .uz-main { font-size: 15px; color: #fff3df; }
+#upload-zone .uz-tip { font-size: 12px; color: rgba(255, 243, 223, 0.55); }
+
+#photo-count { margin: 10px 0 0; font-size: 13px; color: rgba(255, 243, 223, 0.75); text-align: center; }
+
+/* 照片网格 */
+#photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.pg-item {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(12, 16, 36, 0.6);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+.pg-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.pg-item.pg-demo::after {
+  content: "示例";
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(8, 11, 32, 0.72);
+  color: #eac995;
+  letter-spacing: 1px;
+}
+.pg-del {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 22px;
+  height: 22px;
+  line-height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(180, 40, 60, 0.9);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* 表单 */
+.setup-field { margin-bottom: 16px; }
+.setup-field input,
+.setup-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid rgba(234, 201, 149, 0.28);
+  border-radius: 10px;
+  background: rgba(12, 16, 36, 0.55);
+  color: #fff3df;
+  font-family: inherit;
+  font-size: 15px;
+  outline: none;
+  transition: border-color .2s;
+}
+.setup-field input:focus,
+.setup-field textarea:focus { border-color: #eac995; }
+.setup-field textarea { min-height: 88px; resize: vertical; }
+.setup-field input::placeholder,
+.setup-field textarea::placeholder { color: rgba(255, 243, 223, 0.35); }
+
+/* 按钮 */
+.setup-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+.setup-btn {
+  width: 100%;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 16px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: transform .12s, box-shadow .2s, background .2s;
+}
+.setup-btn:active { transform: scale(0.98); }
+.setup-btn.primary {
+  background: linear-gradient(135deg, rgba(234, 201, 149, 0.95), rgba(234, 165, 184, 0.95));
+  color: #1a1024;
+  font-weight: 700;
+}
+.setup-btn.primary:hover { box-shadow: 0 0 26px rgba(234, 201, 149, 0.35); }
+.setup-btn.ghost {
+  background: transparent;
+  color: rgba(255, 243, 223, 0.8);
+  border: 1px solid rgba(234, 201, 149, 0.35);
+}
+.setup-btn.ghost:hover { background: rgba(234, 201, 149, 0.1); }
+
+.setup-note {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.7;
+  color: rgba(255, 243, 223, 0.5);
+}
+
+/* 返回原版入口 */
+.setup-back {
+  display: block;
+  margin: 18px auto 0;
+  padding: 8px 16px;
+  background: transparent;
+  border: none;
+  color: rgba(255, 243, 223, 0.55);
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.setup-back:hover { color: #eac995; }
+
+/* 移动端优化 */
+@media (max-width: 640px) {
+  .setup-card { padding: 22px 14px 44px; }
+  #photo-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+}

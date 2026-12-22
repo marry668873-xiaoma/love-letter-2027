@@ -311,3 +311,21 @@ body.mouse-sim #hint {
   color: #ffe9b0;
   border-color: rgba(255, 224, 160, 0.5);
 }
+
+/* ---------- 公众定制版入口（原版开场层） ---------- */
+.intro-create {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 9px 24px;
+  border: 1px solid rgba(234, 201, 149, 0.45);
+  border-radius: 999px;
+  color: #eac995;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-decoration: none;
+  transition: background .2s, box-shadow .2s;
+}
+.intro-create:hover {
+  background: rgba(234, 201, 149, 0.14);
+  box-shadow: 0 0 18px rgba(234, 201, 149, 0.25);
+}

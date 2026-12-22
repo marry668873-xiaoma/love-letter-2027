@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>制作我的专属回忆 · 互动相册</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 54C10 38 6 24 14 15c5-5 13-4 18 2 5-6 13-7 18-2 8 9 4 23-18 39z' fill='%23eaa5b8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css?v=25" />
+  <link rel="stylesheet" href="css/create.css?v=25" />
+</head>
+<body>
+  <!-- 3D 画布 -->
+  <div id="stage"></div>
+
+  <!-- 第一幕：开场标题层（公众版初始隐藏，完成设置后显示） -->
+  <section id="intro" class="scene-ui hidden">
+    <div class="intro-title-top">我们的回忆</div>
+    <h1 class="intro-title">我们的专属回忆</h1>
+    <div class="intro-sub">Our Story</div>
+    <div class="intro-actions">
+      <button id="btn-start" class="primary-btn">开启手势互动</button>
+      <button id="btn-watch" class="secondary-btn">直接观看回忆</button>
+    </div>
+    <div class="intro-note">选择「开启手势互动」后才会请求摄像头，画面仅在本地处理，不会上传或保存</div>
+  </section>
+
+  <!-- 回忆字幕层 -->
+  <section id="caption" class="scene-ui hidden">
+    <p id="caption-line" class="caption-line"></p>
+  </section>
+
+  <!-- 结尾祝福字幕层 -->
+  <section id="finale" class="scene-ui hidden">
+    <div id="finale-heart-text" class="finale-heart-text hidden">
+      <div class="fht-year">我们的回忆</div>
+      <div class="fht-sub">一起走过的日子。</div>
+    </div>
+    <div id="montage-bg" class="montage-bg hidden"></div>
+    <div id="finale-text" class="finale-text"></div>
+    <div id="finale-year" class="finale-year hidden">FOREVER</div>
+    <div id="finale-wish" class="finale-wish hidden">
+      往后的日子，也要一起拍好多好多照片。
+    </div>
+  </section>
+
+  <!-- 场景提示 -->
+  <div id="hint" class="scene-ui"></div>
+
+  <!-- 工具栏 -->
+  <div id="toolbar" class="scene-ui hidden">
+    <button id="btn-music" title="音乐开关" aria-label="音乐开关">♪</button>
+    <button id="btn-sfx" title="环境音效开关" aria-label="环境音效开关">♫</button>
+    <button id="btn-pick-music" title="选择本地音乐" aria-label="选择本地音乐">🎵</button>
+    <input id="vol-slider" type="range" min="0" max="1" step="0.05" value="0.8" title="音量" aria-label="音量" />
+    <button id="btn-fullscreen" title="全屏" aria-label="全屏">⛶</button>
+    <button id="btn-cam" title="预览窗显隐" aria-label="预览窗显隐">◎</button>
+    <button id="btn-restart" title="重新体验" aria-label="重新体验">↺</button>
+    <div id="quality-row" title="画质档位"></div>
+  </div>
+  <input id="file-music" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a" style="display:none" />
+
+  <!-- 实时性能面板 -->
+  <div id="perf-panel" class="scene-ui"></div>
+
+  <!-- 摄像头预览（默认隐藏） -->
+  <div id="cam-wrap" class="hidden">
+    <video id="cam-video" autoplay muted playsinline></video>
+    <div id="cam-status">未检测到手</div>
+  </div>
+
+  <!-- 错误提示 -->
+  <div id="error-box" class="hidden"></div>
+
+  <!-- ============ 公众定制设置面板（初始显示） ============ -->
+  <section id="setup">
+    <div class="setup-card">
+      <h1 class="setup-title">制作我的专属回忆</h1>
+      <p class="setup-sub">上传照片，写下你们的故事，生成专属 3D 互动相册</p>
+
+      <div class="setup-block">
+        <span class="setup-label">选择照片</span>
+        <div id="upload-zone">
+          <span class="uz-icon">🖼️</span>
+          <span class="uz-main">点击或拖拽照片到这里</span>
+          <span class="uz-tip">支持多选 · 照片仅在你本地浏览器处理，不会上传</span>
+        </div>
+        <input id="file-photos" type="file" multiple accept="image/*" hidden />
+        <p id="photo-count">尚未上传照片，将使用公开演示素材</p>
+        <div id="photo-grid"></div>
+      </div>
+
+      <div class="setup-block">
+        <div class="setup-field">
+          <span class="setup-label">相册标题</span>
+          <input id="in-title" type="text" maxlength="24" placeholder="例如：我们的专属回忆" />
+        </div>
+        <div class="setup-field">
+          <span class="setup-label">纪念日期</span>
+          <input id="in-date" type="text" maxlength="24" placeholder="例如：2021 — 2026" />
+        </div>
+        <div class="setup-field">
+          <span class="setup-label">告白文字</span>
+          <textarea id="in-wish" maxlength="200" placeholder="写一句想对 TA 说的话……"></textarea>
+        </div>
+      </div>
+
+      <div class="setup-actions">
+        <button id="btn-go" class="setup-btn primary" type="button">开始体验我的相册</button>
+        <button id="btn-clear" class="setup-btn ghost" type="button">清除照片</button>
+        <button id="btn-reset" class="setup-btn ghost" type="button">全部重置</button>
+      </div>
+
+      <p class="setup-note">
+        照片、标题和文字都只在你自己的浏览器里处理，不会上传服务器、不会保存到任何公共仓库，也不会被其他访客看到。<br/>
+        关闭页面后自动清除。
+      </p>
+
+      <button id="btn-back" class="setup-back" type="button">← 返回观看原版相册</button>
+    </div>
+  </section>
+
+  <!-- 预加载演示素材 -->
+  <div id="preload" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0" aria-hidden="true">
+    <img src="assets/demo/demo-01.jpg" alt="" /><img src="assets/demo/demo-02.jpg" alt="" />
+    <img src="assets/demo/demo-03.jpg" alt="" /><img src="assets/demo/demo-04.jpg" alt="" />
+    <img src="assets/demo/demo-05.jpg" alt="" /><img src="assets/demo/demo-06.jpg" alt="" />
+  </div>
+
+  <script src="libs/three/three.min.js"></script>
+  <script src="js/particles.js?v=25"></script>
+  <script src="js/envelope.js?v=25"></script>
+  <script src="js/gallery.js?v=25"></script>
+  <script src="js/heart.js?v=25"></script>
+  <script src="js/countdown.js?v=25"></script>
+  <script src="js/fireworks.js?v=25"></script>
+  <script src="js/one-euro-filter.js?v=25"></script>
+  <script src="js/pointer.js?v=25"></script>
+  <script src="js/audio.js?v=25"></script>
+  <script src="js/sfx.js?v=25"></script>
+  <script type="module" src="js/create.js?v=25"></script>
+</body>
+</html>

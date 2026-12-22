@@ -3,7 +3,12 @@
   "use strict";
   const THREE = global.THREE;
 
-  const PHOTO_COUNT = 12;
+  // 默认原版照片（12 张）；公众定制版通过 options.photos 传入自定义照片 URL 列表
+  function defaultPhotoUrls() {
+    const urls = [];
+    for (let i = 1; i <= 12; i++) urls.push(`assets/photos/photo-${String(i).padStart(2, "0")}.jpg`);
+    return urls;
+  }
   const AUTO_INTERVAL = 3.5;      // 每张照片自动展示 3.5 秒（仅自动观看模式）
   const BORDER = 0.045;          // 奶油白细边框（约 4–8px 视觉）
   const MAIN_H = 1.9;            // 主照片高度（约屏高 50%）
@@ -98,8 +103,11 @@
   }
 
   class Gallery {
-    constructor(scene) {
+    constructor(scene, options) {
+      options = options || {};
       this.scene = scene;
+      this.photos = (options.photos && options.photos.length) ? options.photos : defaultPhotoUrls();
+      this.count = this.photos.length;
       this.group = new THREE.Group();
       this.scene.add(this.group);
       this.cards = [];
@@ -110,8 +118,8 @@
 
       // 模式：auto（自动播放）/ interactive（Cover Flow 弧形 + 手掌连续控制 + 捏合抓取）
       this.mode = "auto";
-      this.carousel = 6;         // Cover Flow 当前渲染位置（浮点，0..11）
-      this.carouselTarget = 6;   // 目标位置（由主控手掌控制 / 吸附锁定）
+      this.carousel = (this.count - 1) / 2;         // Cover Flow 当前渲染位置（浮点）
+      this.carouselTarget = (this.count - 1) / 2;   // 目标位置（由主控手掌控制 / 吸附锁定）
       this.hoverIdx = -1;
       this.focusIdx = -1;
       this.pinchApproach = 0;       // 0..1 捏合接近进度（连续视觉反馈：浮起/放大/光晕/倾斜）
@@ -162,9 +170,8 @@
 
     _load() {
       const loader = new THREE.TextureLoader();
-      for (let i = 0; i < PHOTO_COUNT; i++) {
-        const idx = String(i + 1).padStart(2, "0");
-        const path = `assets/photos/photo-${idx}.jpg`;
+      for (let i = 0; i < this.count; i++) {
+        const path = this.photos[i];
         const card = new THREE.Group();
         card.visible = false;
         card.userData = {
@@ -228,7 +235,7 @@
 
     setIndex(i) {
       if (i === this.index) return;
-      this.index = (i + PHOTO_COUNT) % PHOTO_COUNT;
+      this.index = (i + this.count) % this.count;
       this.autoTimer = 0;   // 手动 / 自动切换后重新计时
       this.layoutDirty = true;
       if (this.switchHook) this.switchHook(this.index);
@@ -237,7 +244,7 @@
 
     // 自动观看模式布局：单张主照片居中 + 左右邻照
     _layoutTargets() {
-      const n = PHOTO_COUNT;
+      const n = this.count;
       for (let k = 0; k < n; k++) {
         const rel = ((k - this.index) % n + n) % n;
         const card = this.cards[k];
@@ -263,7 +270,7 @@
 
     // 设置 Cover Flow 目标位置（浮点，0..11，由主控的手掌连续控制 / 吸附锁定驱动）
     setCarouselTarget(v) {
-      this.carouselTarget = Math.max(0, Math.min(PHOTO_COUNT - 1, v));
+      this.carouselTarget = Math.max(0, Math.min(this.count - 1, v));
     }
 
     // 设置捏合接近进度（0..1，连续视觉反馈：中央照片浮起 / 放大 / 光晕 / 倾斜，由主控手势追踪驱动）
@@ -275,7 +282,7 @@
     grab() {
       if (this.mode !== "interactive" || this.focusIdx >= 0) return -1;
       const idx = Math.round(this.carousel);
-      if (idx < 0 || idx >= PHOTO_COUNT) return -1;
+      if (idx < 0 || idx >= this.count) return -1;
       this.focusIdx = idx;
       this.hoverIdx = -1;
       return idx;
@@ -434,7 +441,7 @@
       this.hoverIdx = -1;
       this.focusIdx = -1;
       this.group.visible = true;
-      const cols = 4, rows = 3;
+      const cols = 4, rows = Math.max(1, Math.ceil(this.count / 4));
       this.cards.forEach((card) => {
         const u = card.userData;
         const k = u.idx;
@@ -503,7 +510,7 @@
         this.autoTimer += dt;
         if (this.autoTimer >= AUTO_INTERVAL) {
           this.autoTimer = 0;
-          if (this.index >= PHOTO_COUNT - 1) {
+          if (this.index >= this.count - 1) {
             this.playing = false;
             if (this.onAutoEnd) this.onAutoEnd();
           } else {

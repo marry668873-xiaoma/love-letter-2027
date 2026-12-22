@@ -5,8 +5,11 @@ import { HandTracker, SENS } from "./handtrack.js";
   "use strict";
   const THREE = global.THREE;
 
+  // 公众定制版配置（create.html 设置 window.__CUSTOM_CONFIG__）；原版无配置则用默认值
+  const CUSTOM = (typeof global.__CUSTOM_CONFIG__ === "object" && global.__CUSTOM_CONFIG__) || null;
+
   // 七段相册字幕（逐字采用，按进度依次展示）
-  const SEGMENTS = [
+  const DEFAULT_SEGMENTS = [
     ["那时候的我们，", "还不知道会有后来的我们。"],
     ["不知不觉，", "相册里多了好多你的照片。"],
     ["好像也没做什么特别的事，", "只是一起吃了很多顿饭，", "走了很多段路。"],
@@ -15,9 +18,10 @@ import { HandTracker, SENS } from "./handtrack.js";
     ["一不小心，", "我们竟然陪着彼此长大了。"],
     ["很庆幸，长大以后，", "身边的人依然是你。"],
   ];
+  const SEGMENTS = (CUSTOM && CUSTOM.segments && CUSTOM.segments.length) ? CUSTOM.segments : DEFAULT_SEGMENTS;
 
   // 12 张照片的浪漫文案（手势互动模式捏合放大后显示）
-  const PHOTO_CAPTIONS = [
+  const DEFAULT_CAPTIONS = [
     "第一张合照，我们都还有点害羞。",
     "你笑起来的样子，是我最喜欢的风景。",
     "那天风很大，可我只记得你。",
@@ -31,6 +35,7 @@ import { HandTracker, SENS } from "./handtrack.js";
     "以后也要这样，一直一直在一起。",
     "最好的时光，是和你一起。",
   ];
+  const PHOTO_CAPTIONS = (CUSTOM && CUSTOM.captions && CUSTOM.captions.length) ? CUSTOM.captions : DEFAULT_CAPTIONS;
 
   // 六场景状态机
   const STATE = {
@@ -55,16 +60,17 @@ import { HandTracker, SENS } from "./handtrack.js";
 
   // 高潮情书告白五段（逐段浮现，停留秒数）
   // 高潮告白五幕（文字 + 照片同步，电影感回忆蒙太奇）
-  const LETTER = [
+  const DEFAULT_LETTER = [
     { lines: ["2021年，在开封遇见你的时候。"], dur: 3 },
     { lines: ["我也没想到，", "往后的这么多年，", "照片里一直都有你。"], dur: 4 },
     { lines: ["一不小心，", "我们竟然陪着彼此长大了。"], dur: 4 },
     { lines: ["很庆幸，长大以后，", "身边的人依然是你。"], dur: 4 },
     { lines: ["如果时间可以倒退到2021年，", "我还是会想认识你。"], dur: 5 },
   ];
+  const LETTER = (CUSTOM && CUSTOM.letter && CUSTOM.letter.length) ? CUSTOM.letter : DEFAULT_LETTER;
 
   // 五幕照片布局（idx 对应 photo-XX 的 0-based 序号，不按年份、不标注年份）
-  const MONTAGE_SCENES = [
+  const DEFAULT_MONTAGE_SCENES = [
     // 第一幕：1 张合照浮现放大
     [{ idx: 0, x: 0, y: 0.15, z: 0.6, scale: 1.05, ry: 0 }],
     // 第二幕：3 张左右中拼贴
@@ -89,6 +95,33 @@ import { HandTracker, SENS } from "./handtrack.js";
       { idx: 11, x: 0, y: -0.3, z: -0.1, scale: 0.55, ry: 0 },
     ],
   ];
+
+  // 五幕蒙太奇布局：公众定制版照片数不足 12 时按比例循环映射，避免越界 / 留空
+  function montageScenes() {
+    const n = gallery ? gallery.count : 12;
+    if (n >= 12) return DEFAULT_MONTAGE_SCENES;
+    const pick = (i) => i % n;
+    return [
+      [{ idx: pick(0), x: 0, y: 0.15, z: 0.6, scale: 1.05, ry: 0 }],
+      [
+        { idx: pick(1), x: -1.45, y: 0.12, z: -0.2, scale: 0.72, ry: 0.22 },
+        { idx: pick(2), x: 0, y: 0.42, z: 0.2, scale: 0.82, ry: 0 },
+        { idx: pick(3), x: 1.45, y: 0.12, z: -0.2, scale: 0.72, ry: -0.22 },
+      ],
+      [
+        { idx: pick(4), x: -0.85, y: 0.1, z: 0, scale: 0.8, ry: 0.14 },
+        { idx: pick(5), x: 0.85, y: 0.1, z: 0, scale: 0.8, ry: -0.14 },
+      ],
+      [{ idx: pick(6), x: 0, y: 0.22, z: 0.7, scale: 1.15, ry: 0 }],
+      [
+        { idx: pick(7), x: -1.2, y: 0.3, z: -0.5, scale: 0.5, ry: 0.1 },
+        { idx: pick(8), x: -0.4, y: 0.5, z: -0.2, scale: 0.55, ry: -0.05 },
+        { idx: pick(9), x: 0.4, y: 0.2, z: -0.3, scale: 0.5, ry: 0.08 },
+        { idx: pick(10), x: 1.1, y: 0.45, z: -0.4, scale: 0.52, ry: -0.1 },
+        { idx: pick(11), x: 0, y: -0.3, z: -0.1, scale: 0.55, ry: 0 },
+      ],
+    ];
+  }
 
   let scene, camera, renderer, clock;
   let particles, envelope, gallery, heart, tracker, countdown, fireworks, sfx, pointer;
@@ -209,7 +242,7 @@ import { HandTracker, SENS } from "./handtrack.js";
 
     particles = new ParticleScene(scene);
     envelope = new Envelope(scene);
-    gallery = new Gallery(scene);
+    gallery = new Gallery(scene, { photos: (CUSTOM && CUSTOM.photos && CUSTOM.photos.length) ? CUSTOM.photos : null });
     heart = new ParticleHeart(scene);
     countdown = new ParticleCountdown(scene);
     fireworks = new FireworkShow(scene);
@@ -257,6 +290,25 @@ import { HandTracker, SENS } from "./handtrack.js";
     renderer.setSize(innerWidth, innerHeight);
   }
 
+  // 应用公众定制版文案（标题 / 日期 / 副标题 / 结尾祝福）；原版无配置则跳过
+  function applyCustomTexts() {
+    if (!CUSTOM) return;
+    const set = (sel, txt) => {
+      if (txt == null || txt === "") return;
+      const el = document.querySelector(sel);
+      if (el) el.textContent = txt;
+    };
+    set(".intro-title-top", CUSTOM.date);
+    set(".intro-title", CUSTOM.title);
+    set(".intro-sub", CUSTOM.sub);
+    set(".fht-year", CUSTOM.date);
+    set(".fht-sub", CUSTOM.memo || CUSTOM.sub);
+    if (CUSTOM.wish) {
+      const w = document.getElementById("finale-wish");
+      if (w) w.innerHTML = String(CUSTOM.wish).replace(/\n/g, "<br/>");
+    }
+  }
+
   /* ---------- 场景切换 ---------- */
   function setHint() {
     let text = "";
@@ -282,7 +334,7 @@ import { HandTracker, SENS } from "./handtrack.js";
   function showCaption(index) {
     if (index === lastCapIdx) return;
     lastCapIdx = index;
-    const seg = SEGMENTS[Math.min(SEGMENTS.length - 1, Math.floor((index / 12) * SEGMENTS.length))];
+    const seg = SEGMENTS[Math.min(SEGMENTS.length - 1, Math.floor((index / gallery.count) * SEGMENTS.length))];
     dom.captionLine.innerHTML = seg.map((l) => `<span>${l}</span>`).join("<br/>");
     dom.caption.classList.remove("hidden");
   }
@@ -297,7 +349,7 @@ import { HandTracker, SENS } from "./handtrack.js";
     if (mode === "interactive") {
       // Cover Flow 弧形相册：从中间照片开始，手掌连续控制左右滑动
       gallery.setMode("interactive");
-      gallery.setCarouselTarget(6);
+      gallery.setCarouselTarget((gallery.count - 1) / 2);
       carouselLocked = true;   // 初始锁定在中间照片
       palmRefX = null;
       lastPalmX = null;
@@ -838,7 +890,10 @@ import { HandTracker, SENS } from "./handtrack.js";
     if (!dom.montageBg) return;
     if (idx === 3) {
       dom.montageBg.classList.remove("hidden");
-      dom.montageBg.style.backgroundImage = "url(assets/photos/photo-07.jpg)";
+      const scenes = montageScenes();
+      const bgIdx = scenes[3] && scenes[3][0] ? scenes[3][0].idx : 0;
+      const bgUrl = (gallery && gallery.photos && gallery.photos[bgIdx]) ? gallery.photos[bgIdx] : "assets/photos/photo-07.jpg";
+      dom.montageBg.style.backgroundImage = `url(${bgUrl})`;
       requestAnimationFrame(() => dom.montageBg.classList.add("show"));
     } else {
       dom.montageBg.classList.remove("show");
@@ -884,7 +939,7 @@ import { HandTracker, SENS } from "./handtrack.js";
     if (finaleStage === 2) {
       // 第一幕起始：立即展示第一张照片
       if (letterIdx === 0 && letterSub < 0.05) {
-        gallery.montageSet(MONTAGE_SCENES[0]);
+        gallery.montageSet(montageScenes()[0]);
       }
       // 第五幕中段：剩余照片散落浮现后转为完整回忆照片墙
       if (letterIdx === 4 && letterSub > 2.2 && !montageWallShown) {
@@ -899,9 +954,9 @@ import { HandTracker, SENS } from "./handtrack.js";
         if (letterIdx < LETTER.length) {
           _showLetter(letterIdx);
           if (letterIdx === 4) {
-            gallery.montageSet(MONTAGE_SCENES[4]);   // 第五幕先散落浮现
+            gallery.montageSet(montageScenes()[4]);   // 第五幕先散落浮现
           } else {
-            gallery.montageSet(MONTAGE_SCENES[letterIdx]);
+            gallery.montageSet(montageScenes()[letterIdx]);
           }
           _setMontageBg(letterIdx);
           if (sfx) sfx.play("letter_sparkle", { vol: 0.7 });
@@ -1075,6 +1130,7 @@ import { HandTracker, SENS } from "./handtrack.js";
   }
 
   try {
+    applyCustomTexts();
     initThree();
     initToolbar();
     initTouch();
